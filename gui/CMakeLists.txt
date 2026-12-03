@@ -144,21 +144,24 @@ endif()
 if(APPLE)
   set(gui_deploy_path "$<TARGET_FILE_NAME:deskflow-bridge-gui>.app")
   set(bridge_deploy_path "${OTG_GUI_RUNTIME_DIR}/$<TARGET_FILE_NAME:deskflow-bridge>")
+  set(gui_qt_conf_option GENERATE_QT_CONF)
 elseif(UNIX)
   # Inspect the build binary with its Qt RPATH. An installed binary can resolve
   # a different system Qt before the bundled libraries have been copied.
   set(gui_deploy_path "$<TARGET_FILE:deskflow-bridge-gui>")
   set(bridge_deploy_path "$<TARGET_FILE:deskflow-bridge>")
+  set(gui_qt_conf_option "")
 else()
   set(gui_deploy_path "bin/$<TARGET_FILE_NAME:deskflow-bridge-gui>")
   set(bridge_deploy_path "bin/$<TARGET_FILE_NAME:deskflow-bridge>")
+  set(gui_qt_conf_option GENERATE_QT_CONF)
 endif()
 qt_generate_deploy_script(TARGET deskflow-bridge-gui OUTPUT_SCRIPT deploy_script
   CONTENT "
 qt_deploy_runtime_dependencies(
   EXECUTABLE \"${gui_deploy_path}\"
   ADDITIONAL_EXECUTABLES \"${bridge_deploy_path}\"
-  GENERATE_QT_CONF
+  ${gui_qt_conf_option}
   NO_TRANSLATIONS
 )")
 install(SCRIPT ${deploy_script})
